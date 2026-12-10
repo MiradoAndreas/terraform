@@ -3,7 +3,7 @@
 variable "region" {
   description = "Default region for provider"
   type        = string
-  default     = "us-east-1"
+  default     = "eu-north-1"
 }
 
 variable "app_name" {
@@ -29,7 +29,7 @@ variable "ami" {
 variable "instance_type" {
   description = "ec2 instance type"
   type        = string
-  default     = "t2.micro"
+  default     = "t3.micro"
 }
 
 # S3 Variables
@@ -44,7 +44,7 @@ variable "bucket_prefix" {
 variable "create_dns_zone" {
   description = "If true, create new route53 zone, if false read existing route53 zone"
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "domain" {

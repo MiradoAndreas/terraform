@@ -2,9 +2,9 @@ terraform {
   # Assumes s3 bucket and dynamo DB table already set up
   # See /code/03-basics/aws-backend
   backend "s3" {
-    bucket         = "devops-directive-tf-state"
+    bucket         = "mirado-devops-tf-state"
     key            = "06-organization-and-modules/consul/terraform.tfstate"
-    region         = "us-east-1"
+    region         = "eu-north-1"
     dynamodb_table = "terraform-state-locking"
     encrypt        = true
   }
@@ -18,7 +18,7 @@ terraform {
 }
 
 provider "aws" {
-  region = "us-east-1"
+  region = "eu-north-1"
 }
 
 ############################################################
@@ -31,6 +31,7 @@ provider "aws" {
 ## REPO: https://github.com/hashicorp/terraform-aws-consul
 ##
 ############################################################
-module "consul" {
-  source = "git@github.com:hashicorp/terraform-aws-consul.git"
+module "consul-cluster" {
+  source = "hashicorp/consul-starter/aws"
+  version = "0.1.0"
 }

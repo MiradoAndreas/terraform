@@ -1,5 +1,5 @@
 bucket_prefix = "devops-directive-web-app-data"
-domain        = "devopsdeployed.com"
-db_name       = "mydb"
+domain        = "devops.simply-vote.site"
+db_name       = "mybd"
 db_user       = "foo"
 # db_pass = "foobarbaz"

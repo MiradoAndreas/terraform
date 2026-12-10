@@ -1,8 +1,8 @@
 terraform {
   backend "s3" {
-    bucket         = "devops-directive-tf-state"
+    bucket         = "mirado-devops-tf-state"
     key            = "04-variables-and-outputs/examples/terraform.tfstate"
-    region         = "us-east-1"
+    region         = "eu-north-1"
     dynamodb_table = "terraform-state-locking"
     encrypt        = true
   }
@@ -16,15 +16,31 @@ terraform {
 }
 
 provider "aws" {
-  region = "us-east-1"
+  region = "eu-north-1"
 }
 
 locals {
   extra_tag = "extra-tag"
 }
 
+data "aws_ami" "ubuntu" {
+  most_recent = true
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+
+  owners = ["099720109477"]
+}
+
 resource "aws_instance" "instance" {
-  ami           = var.ami
+  ami           = data.aws_ami.ubuntu.id
   instance_type = var.instance_type
 
   tags = {
@@ -38,8 +54,7 @@ resource "aws_db_instance" "db_instance" {
   storage_type        = "gp2"
   engine              = "postgres"
   engine_version      = "12"
-  instance_class      = "db.t2.micro"
-  name                = "mydb"
+  instance_class      = "db.t3.micro"
   username            = var.db_user
   password            = var.db_pass
   skip_final_snapshot = true

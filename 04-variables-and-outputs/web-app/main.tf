@@ -2,13 +2,12 @@ terraform {
   # Assumes s3 bucket and dynamo DB table already set up
   # See /code/03-basics/aws-backend
   backend "s3" {
-    bucket         = "devops-directive-tf-state"
+    bucket         = "mirado-devops-tf-state"
     key            = "04-variables-and-outputs/web-app/terraform.tfstate"
-    region         = "us-east-1"
+    region         = "eu-north-1"
     dynamodb_table = "terraform-state-locking"
     encrypt        = true
   }
-
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -22,8 +21,26 @@ provider "aws" {
   region = var.region
 }
 
+
+data "aws_ami" "ubuntu" {
+  most_recent = true
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+
+  owners = ["099720109477"] # Canonical
+}
+
+
 resource "aws_instance" "instance_1" {
-  ami             = var.ami
+  ami             = data.aws_ami.ubuntu.id
   instance_type   = var.instance_type
   security_groups = [aws_security_group.instances.name]
   user_data       = <<-EOF
@@ -34,7 +51,7 @@ resource "aws_instance" "instance_1" {
 }
 
 resource "aws_instance" "instance_2" {
-  ami             = var.ami
+  ami             = data.aws_ami.ubuntu.id
   instance_type   = var.instance_type
   security_groups = [aws_security_group.instances.name]
   user_data       = <<-EOF
@@ -204,12 +221,11 @@ resource "aws_route53_record" "root" {
 }
 
 resource "aws_db_instance" "db_instance" {
-  allocated_storage   = 20
-  storage_type        = "standard"
-  engine              = "postgres"
-  engine_version      = "12"
-  instance_class      = "db.t2.micro"
-  name                = var.db_name
+  allocated_storage = 20
+  engine            = "postgres"
+  engine_version    = "12"
+
+  instance_class      = "db.t3.micro"
   username            = var.db_user
   password            = var.db_pass
   skip_final_snapshot = true
